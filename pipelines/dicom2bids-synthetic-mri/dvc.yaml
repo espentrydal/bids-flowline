@@ -1,0 +1,48 @@
+# Standard 3-stage streaming DICOM -> archived BIDS pipeline for synthetic-mri.
+stages:
+  stream-synthetic-mri:
+    wdir: ../..
+    cmd: >-
+      nice -n 19 pixi run --locked -e dicom2bids python -m flowline.datasets.stage stream
+      --config params/datasets/synthetic-mri.yaml
+    deps:
+      - params/pixi-lock/dicom2bids-linux-64.json
+      - params/datasets/synthetic-mri.yaml
+      - fixtures/synthetic/synthetic-mri/raw
+    outs:
+      - bids-compressed/synthetic-mri:
+          cache: true
+          persist: true
+          push: false
+
+  validate-archived-synthetic-mri:
+    wdir: ../..
+    cmd: >-
+      nice -n 19 pixi run --locked -e dicom2bids python -m flowline.datasets.stage validate-archived
+      --config params/datasets/synthetic-mri.yaml
+    deps:
+      - params/pixi-lock/dicom2bids-linux-64.json
+      - params/datasets/synthetic-mri.yaml
+      - bids-compressed/synthetic-mri
+    outs:
+      - workdir/dicom2bids/synthetic-mri/archive-validator-report.json:
+          cache: false
+          persist: false
+
+  inventory-synthetic-mri:
+    wdir: ../..
+    cmd: >-
+      nice -n 19 pixi run --locked -e dicom2bids python -m flowline.datasets.stage inventory
+      --config params/datasets/synthetic-mri.yaml
+    deps:
+      - params/pixi-lock/dicom2bids-linux-64.json
+      - params/datasets/synthetic-mri.yaml
+      - bids-compressed/synthetic-mri
+      - fixtures/synthetic/synthetic-mri/clinical
+    outs:
+      - output/dicom2bids/synthetic-mri/synthetic-mri-scans.tsv:
+          cache: true
+          push: false
+      - output/dicom2bids/synthetic-mri/synthetic-mri-qc-summary.json:
+          cache: true
+          push: false

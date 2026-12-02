@@ -1,0 +1,20 @@
+code	modalities	emitted_by	added	meaning
+ac_image_verified	pet	datasets	2026-10-05	Export lacks attenuation-correction tags; attenuation correction was confirmed by image review
+acquisition_link_corroborated	any	datasets	2026-10-05	No shared image/clinical ID; linked one-to-one by scan date, sex and age
+folder_id_accepted_date_unconfirmed	any	datasets	2026-10-05	Image ID matches the clinical ID but the scan date differs from the clinical scan date
+recon_metadata_incomplete	pet	datasets;preprocessing	2026-10-05	Header lacks reconstruction iterations, subsets or filter; used without them
+uptake_atypical_for_site	pet	datasets	2026-10-05	Uptake time deviates from the site median by more than max(15 min, 3 scaled MAD)
+uptake_time_unknown	pet	datasets;preprocessing	2026-10-05	Injection time or frame timing missing, or recorded implausibly (outside 5 min to 4 h); used without it
+frame_duration_unknown	pet	preprocessing	2026-10-05	Sidecar lacks frame durations
+attenuation_correction_unrecorded	pet	preprocessing	2026-10-05	Sidecar does not record attenuation correction
+units_not_bqml	pet	preprocessing	2026-10-05	Image units are not Bq/mL, so uptake is not quantitative
+sidecar_missing	pet	preprocessing	2026-10-05	No JSON sidecar next to the image; acquisition facts unknown
+registration_qc_fail	pet	preprocessing	2026-10-05	Registration completed but failed the registration QC thresholds
+resolution_native_unknown	pet	preprocessing	2026-10-05	Native resolution unknown; harmonized with a fallback kernel
+resolution_native_above_target	pet	preprocessing	2026-10-05	Native resolution is already coarser than the harmonization target; no smoothing applied
+t1_qc_not_computed	t1	preprocessing	2026-10-06	Brain mask exists but the automated T1 QC could not be computed; no grade
+dwi_tissue_output_missing	dwi	preprocessing	2026-10-06	A grey-matter or CSF FOD, response function or scalar is missing or unreadable; the WM FOD scalar exists
+dwi_high_negative_fraction	dwi	preprocessing	2026-10-06	The WM FOD scalar has a high fraction of negative voxels
+dwi_low_nonzero_fraction	dwi	preprocessing	2026-10-06	The WM FOD scalar has a low fraction of nonzero voxels
+dwi_cohort_outlier	dwi	preprocessing	2026-10-06	A response amplitude or scalar median is a robust-z outlier within the processed cohort
+atypical_uptake_pattern	pet	preprocessing	2026-10-12	Unusual uptake pattern; never a processing failure solely for this reason

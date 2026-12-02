@@ -1,0 +1,52 @@
+[workspace]
+authors = ["Espen Trydal <espen@trydal.io>"]
+channels = ["conda-forge"]
+name = "bids-flowline"
+platforms = ["linux-64"]
+version = "0.1.0"
+
+[tasks]
+new-dataset = "python -m flowline.datasets.scaffolder"
+repro-safe = "python -m flowline.datasets.release_materialization repro"
+test = "bash scripts/run_tests.sh"
+test-invariants = "bash scripts/run_tests.sh --scope invariants"
+test-dicom2bids = "bash scripts/run_tests.sh --scope dicom2bids"
+hygiene = "python -m scripts.git.check_public_hygiene --root . --mode public"
+
+[dependencies]
+python = ">=3.11.1,<3.12"
+pyyaml = "*"
+dvc = ">=3.67.1,<4"
+dvc-s3 = "*"
+jq = "*"
+
+[pypi-dependencies]
+flowline-datasets = { path = "packages/datasets", editable = true }
+
+[feature.dicom2bids.dependencies]
+dcm2niix = ">=1.0.20250506,<2"
+nibabel = "*"
+pydicom = "*"
+numpy = "<2"
+pyarrow = "*"
+polars = "*"
+pandas = "*"
+tqdm = "*"
+click = "*"
+zstd = "*"
+deno = "==2.9.0"
+gdcm = ">=3.2.4,<4"
+
+[feature.dicom2bids.pypi-dependencies]
+dicom2bids = { path = "packages/dicom2bids", editable = true }
+
+[feature.test.dependencies]
+pytest = ">=9,<10"
+ruff = ">=0.16,<0.17"
+pip = "*"
+hatchling = "*"
+
+[environments]
+default = { solve-group = "default" }
+dicom2bids = ["dicom2bids"]
+test-dicom2bids = ["dicom2bids", "test"]

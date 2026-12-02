@@ -1,0 +1,66 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dicom2bids"
+version = "0.2.0"
+description = "Unified DICOM to BIDS converter with pluggable per-dataset heuristics"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE", "THIRD_PARTY_NOTICES.md"]
+authors = [
+    { name = "Espen Trydal", email = "espen@trydal.io" },
+]
+dependencies = [
+    "polars>=1.0.0",
+    "pydicom>=2.4.0",
+    "nibabel>=5.0.0",
+    "pandas>=2.2.0",
+    "pyarrow>=14.0.0",
+    "click>=8.0.0",
+    "tqdm>=4.65.0",
+    "numpy>=1.24.0",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0.0",
+    "mypy>=1.0.0",
+    "ruff>=0.1.0",
+]
+
+[project.scripts]
+# Unified entry point: `dicom2bids run --dataset <name>`. The per-dataset
+# converter CLIs were removed once callers moved to the unified CLI
+# (every dataset, ADNI included, now converts through it).
+dicom2bids = "dicom2bids.cli:main"
+acid-postprocess = "acid_dicom2bids.postprocess:main"
+
+[project.entry-points."dicom2bids.heuristics"]
+adni = "dicom2bids.heuristics.adni:HEURISTIC"
+acid = "dicom2bids.heuristics.acid:HEURISTIC"
+hc = "dicom2bids.heuristics.hc:HEURISTIC"
+synthetic-mri = "dicom2bids.heuristics.synthetic_mri:HEURISTIC"
+
+[tool.hatch.build.targets.wheel]
+packages = [
+    "src/dicom2bids",
+    "src/adni_dicom2bids",
+    "src/acid_dicom2bids",
+    "src/dicom2bids_utils",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+# Start with unambiguous import, syntax, and undefined-name checks. Expand one
+# clean rule family at a time rather than configuring a gate that is already red.
+select = ["E4", "E7", "E9", "F"]
+
+[tool.mypy]
+python_version = "3.11"
+strict = true

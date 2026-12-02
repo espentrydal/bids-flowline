@@ -1,0 +1,7 @@
+source	modalities	emitted_by	scale	meaning
+hcp_session_report	any	datasets	*	HCP session-report Usability, copied verbatim; vocabulary not yet fixed
+adni_mayo_series_quality	t1;dwi	datasets	1;2;3;4	ADNI Mayo MRI series quality: 1 excellent, 2 good, 3 fair, 4 unusable
+t1_minimal_qc	t1	preprocessing	pass;borderline;fail	Minimal-T1 pipeline QC (t1_minimal_qc.py): automated metrics plus visual review
+ss3t_qc	dwi	preprocessing	pass;warn;fail	SS3T QSIRecon output audit (check_ss3t_qc.py): fail = a required check failed, warn = a soft check failed
+pet_run_review	pet	preprocessing	pass;auto_pass;caveat;fail	Per-scan blinded two-pass PET processing review; auto_pass is unflagged and not yet reviewed
+adni_pet_core	pet	datasets	pass;caveat;fail	ADNI PET Core acquisition assessment; carried from immutable provider evidence, not derivative review

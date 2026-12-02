@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bids-flowline.org/contracts/data-product-selector-v1.schema.json",
+  "title": "BIDS Flowline training/preprocessing data-product selector v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "release_id",
+    "producer_repository",
+    "product_type",
+    "repository",
+    "rev",
+    "path",
+    "expected_dvc_hash",
+    "data_class",
+    "import_path"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "release_id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*[a-z0-9]$"},
+    "producer_repository": {"enum": ["datasets", "preprocessing"]},
+    "product_type": {"enum": ["bids", "derivative"]},
+    "repository": {"type": "string", "minLength": 1},
+    "rev": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "path": {"type": "string", "pattern": "^output/releases/[a-z0-9][a-z0-9._-]*[a-z0-9]$"},
+    "expected_dvc_hash": {"type": "string", "pattern": "^[0-9a-f]{32,64}(\\.dir)?$"},
+    "data_class": {"enum": ["public_sync", "local_only", "mixed_sensitive"]},
+    "import_path": {"type": "string", "pattern": "^data/releases/[a-z0-9][a-z0-9._-]*[a-z0-9]$"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"producer_repository": {"const": "datasets"}}},
+      "then": {"properties": {"product_type": {"const": "bids"}}}
+    },
+    {
+      "if": {"properties": {"producer_repository": {"const": "preprocessing"}}},
+      "then": {"properties": {"product_type": {"const": "derivative"}}}
+    }
+  ]
+}

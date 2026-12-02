@@ -1,0 +1,3 @@
+participant_id	source_dataset	cohort_group
+sub-SYN001	synthetic-mri	control
+sub-SYN002	synthetic-mri	control

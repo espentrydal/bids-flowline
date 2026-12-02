@@ -1,0 +1,527 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bids-flowline.org/contracts/data-product-release-v3.schema.json",
+  "title": "BIDS Flowline data-product release v3",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "release_id",
+    "producer_repository",
+    "product_type",
+    "method_git_rev",
+    "dvc_output_path",
+    "data_class",
+    "push_allowed",
+    "dataset_ids",
+    "upstream_products",
+    "source_profiles",
+    "restore_set_ids",
+    "modality",
+    "representation",
+    "qc_policy",
+    "asset_index_schema_version",
+    "path_root",
+    "inventory_sha256",
+    "asset_count"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 3
+    },
+    "release_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*[a-z0-9]$"
+    },
+    "producer_repository": {
+      "enum": [
+        "datasets",
+        "preprocessing",
+        "training"
+      ]
+    },
+    "product_type": {
+      "enum": [
+        "bids",
+        "clinical",
+        "derivative",
+        "candidate-set"
+      ]
+    },
+    "method_git_rev": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "dvc_output_path": {
+      "type": "string",
+      "pattern": "^output/releases/[a-z0-9][a-z0-9._-]*[a-z0-9]$"
+    },
+    "data_class": {
+      "enum": [
+        "public_sync",
+        "local_only",
+        "mixed_sensitive"
+      ]
+    },
+    "push_allowed": {
+      "type": "boolean"
+    },
+    "dataset_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "upstream_products": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/upstream_product"
+      }
+    },
+    "source_profiles": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "restore_set_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "modality": {
+      "enum": [
+        "t1",
+        "pet",
+        "dwi",
+        "multimodal",
+        "clinical"
+      ]
+    },
+    "representation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "qc_policy": {
+      "$ref": "#/$defs/qc_policy"
+    },
+    "asset_index_schema_version": {
+      "enum": [
+        2,
+        3
+      ]
+    },
+    "path_root": {
+      "const": "."
+    },
+    "inventory_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "subject_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "session_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "asset_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "stage": {
+      "enum": [
+        "acquisition",
+        "preprocessing",
+        "cohort"
+      ]
+    },
+    "open_unknowns": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "candidate_participant_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "candidate_session_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "candidate_acquisition_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "selected_participant_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "selected_session_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "selected_acquisition_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "derived_after_conversion": {
+      "type": "boolean"
+    },
+    "candidate_visit_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "selected_visit_count": {
+      "type": "integer",
+      "minimum": 0
+    }
+  },
+  "$defs": {
+    "upstream_product": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "release_id",
+        "producer_repository",
+        "product_type",
+        "git_rev",
+        "dvc_hash",
+        "data_class"
+      ],
+      "properties": {
+        "release_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "producer_repository": {
+          "enum": [
+            "datasets",
+            "preprocessing",
+            "training"
+          ]
+        },
+        "product_type": {
+          "enum": [
+            "bids",
+            "clinical",
+            "derivative",
+            "candidate-set"
+          ]
+        },
+        "git_rev": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "dvc_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32,64}(\\.dir)?$"
+        },
+        "data_class": {
+          "enum": [
+            "public_sync",
+            "local_only",
+            "mixed_sensitive"
+          ]
+        }
+      }
+    },
+    "qc_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy_id",
+        "decision",
+        "evidence"
+      ],
+      "properties": {
+        "policy_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "decision": {
+          "enum": [
+            "applied",
+            "not_applicable"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^metadata/qc/.+"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "producer_repository": {
+            "const": "datasets"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "product_type": {
+            "enum": [
+              "bids",
+              "clinical",
+              "candidate-set"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "producer_repository": {
+            "const": "preprocessing"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "product_type": {
+            "enum": [
+              "derivative",
+              "candidate-set"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "product_type": {
+            "const": "clinical"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "modality": {
+            "const": "clinical"
+          },
+          "upstream_products": {
+            "maxItems": 0
+          }
+        }
+      },
+      "else": {
+        "properties": {}
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "data_class": {
+            "const": "public_sync"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "push_allowed": {
+            "const": true
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "push_allowed": {
+            "const": false
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "product_type": {
+            "const": "candidate-set"
+          }
+        },
+        "required": [
+          "product_type"
+        ]
+      },
+      "then": {
+        "required": [
+          "stage",
+          "open_unknowns",
+          "candidate_participant_count",
+          "candidate_session_count",
+          "candidate_acquisition_count",
+          "selected_participant_count",
+          "selected_session_count",
+          "selected_acquisition_count",
+          "derived_after_conversion",
+          "candidate_visit_count",
+          "selected_visit_count"
+        ],
+        "properties": {
+          "release_id": {
+            "pattern": "^[a-z0-9][a-z0-9._-]*-c[1-9][0-9]*$"
+          },
+          "asset_index_schema_version": {
+            "const": 3
+          },
+          "stage": {
+            "enum": ["acquisition", "preprocessing", "cohort"]
+          }
+        },
+        "not": {
+          "anyOf": [
+            {
+              "required": [
+                "subject_count"
+              ]
+            },
+            {
+              "required": [
+                "session_count"
+              ]
+            }
+          ]
+        }
+      },
+      "else": {
+        "required": [
+          "subject_count",
+          "session_count"
+        ],
+        "properties": {
+          "asset_index_schema_version": {
+            "const": 3
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "producer_repository": {
+            "const": "training"
+          }
+        },
+        "required": [
+          "producer_repository"
+        ]
+      },
+      "then": {
+        "properties": {
+          "product_type": {
+            "const": "candidate-set"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "product_type": {
+            "const": "candidate-set"
+          }
+        },
+        "required": [
+          "product_type"
+        ]
+      },
+      "then": {
+        "oneOf": [
+          {
+            "properties": {
+              "producer_repository": {
+                "const": "datasets"
+              },
+              "stage": {
+                "const": "acquisition"
+              }
+            }
+          },
+          {
+            "properties": {
+              "producer_repository": {
+                "const": "preprocessing"
+              },
+              "stage": {
+                "const": "preprocessing"
+              }
+            }
+          },
+          {
+            "properties": {
+              "producer_repository": {
+                "const": "training"
+              },
+              "stage": {
+                "const": "cohort"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "product_type": {
+            "const": "candidate-set"
+          },
+          "modality": {
+            "const": "clinical"
+          }
+        },
+        "required": [
+          "product_type",
+          "modality"
+        ]
+      },
+      "then": {
+        "properties": {
+          "candidate_session_count": {
+            "const": 0
+          },
+          "selected_session_count": {
+            "const": 0
+          },
+          "candidate_acquisition_count": {
+            "const": 0
+          },
+          "selected_acquisition_count": {
+            "const": 0
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "candidate_visit_count": {
+            "const": 0
+          },
+          "selected_visit_count": {
+            "const": 0
+          }
+        }
+      }
+    }
+  ]
+}

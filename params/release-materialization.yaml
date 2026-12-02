@@ -1,0 +1,7 @@
+# Visible, noninteractive disk-allocation permission. This is a DVC parameter.
+# HC, ADNI, other and mixed products require reflinks by default.
+# Products matching allow_full_copy_dataset_prefixes permit ordinary copies on NFS.
+schema_version: 1
+allow_full_copy: false
+# Keep 100 GiB free beyond estimated new payload/metadata allocation.
+reserve_bytes: 107374182400

@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Enable once per clone: git config core.hooksPath .githooks
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+pixi run --locked -e default python -m scripts.git.check_tabular_files --staged
+exec pixi run --locked -e default python -m scripts.git.check_public_hygiene --root . --mode public

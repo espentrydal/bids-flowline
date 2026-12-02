@@ -1,0 +1,18 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "custom-study-adapter"
+version = "0.1.0"
+description = "Template external dicom2bids heuristic plugin for private or custom cohorts"
+requires-python = ">=3.11"
+dependencies = [
+    "dicom2bids",
+]
+
+[project.entry-points."dicom2bids.heuristics"]
+custom-study = "custom_study_adapter.heuristic:HEURISTIC"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/custom_study_adapter"]

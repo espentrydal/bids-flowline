@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bids-flowline.org/contracts/data-product-inventory-v1.schema.json",
+  "title": "BIDS Flowline data-product inventory v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "release_id", "files"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "release_id": {"type": "string", "minLength": 1},
+    "files": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "role", "size_bytes", "sha256"],
+        "properties": {
+          "path": {"type": "string", "pattern": "^(data|metadata)/.+"},
+          "role": {"enum": ["data", "asset_index", "clinical", "qc", "metadata"]},
+          "size_bytes": {"type": "integer", "minimum": 0},
+          "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,24 @@
+"""Clinical release-input builder stub for {{DATASET_ID}} (schema v2, generated non-Git manifests)."""
+
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config", type=Path, required=True)
+    parser.add_argument("--release-id", required=True)
+    parser.add_argument("--data-class", required=True, choices=("local_only", "public_sync"))
+    parser.add_argument("--method-git-rev", required=True)
+    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.parse_args(argv)
+    raise NotImplementedError(
+        "Implement clinical table harmonization and release-input generation for {{DATASET_ID}} "
+        "(emitting release-template.json, files.tsv, and assets.tsv under --output-dir)"
+    )
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

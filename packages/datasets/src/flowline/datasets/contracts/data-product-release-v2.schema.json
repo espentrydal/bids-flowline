@@ -1,0 +1,307 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bids-flowline.org/contracts/data-product-release-v2.schema.json",
+  "title": "BIDS Flowline data-product release v2",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "release_id",
+    "producer_repository",
+    "product_type",
+    "method_git_rev",
+    "dvc_output_path",
+    "data_class",
+    "push_allowed",
+    "dataset_ids",
+    "upstream_products",
+    "source_profiles",
+    "restore_set_ids",
+    "modality",
+    "representation",
+    "qc_policy",
+    "asset_index_schema_version",
+    "path_root",
+    "inventory_sha256",
+    "subject_count",
+    "session_count",
+    "asset_count"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 2
+    },
+    "release_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*[a-z0-9]$"
+    },
+    "producer_repository": {
+      "enum": [
+        "datasets",
+        "preprocessing"
+      ]
+    },
+    "product_type": {
+      "enum": [
+        "bids",
+        "clinical",
+        "derivative"
+      ]
+    },
+    "method_git_rev": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "dvc_output_path": {
+      "type": "string",
+      "pattern": "^output/releases/[a-z0-9][a-z0-9._-]*[a-z0-9]$"
+    },
+    "data_class": {
+      "enum": [
+        "public_sync",
+        "local_only",
+        "mixed_sensitive"
+      ]
+    },
+    "push_allowed": {
+      "type": "boolean"
+    },
+    "dataset_ids": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "upstream_products": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/upstream_product"
+      }
+    },
+    "source_profiles": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "restore_set_ids": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "modality": {
+      "enum": [
+        "t1",
+        "pet",
+        "dwi",
+        "multimodal",
+        "clinical"
+      ]
+    },
+    "representation": {
+      "type": "string",
+      "minLength": 1
+    },
+    "qc_policy": {
+      "$ref": "#/$defs/qc_policy"
+    },
+    "asset_index_schema_version": {
+      "const": 2
+    },
+    "path_root": {
+      "const": "."
+    },
+    "inventory_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "subject_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "session_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "asset_count": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "$defs": {
+    "upstream_product": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "release_id",
+        "producer_repository",
+        "product_type",
+        "git_rev",
+        "dvc_hash",
+        "data_class"
+      ],
+      "properties": {
+        "release_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "producer_repository": {
+          "enum": [
+            "datasets",
+            "preprocessing"
+          ]
+        },
+        "product_type": {
+          "enum": [
+            "bids",
+            "clinical",
+            "derivative"
+          ]
+        },
+        "git_rev": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "dvc_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{32,64}(\\.dir)?$"
+        },
+        "data_class": {
+          "enum": [
+            "public_sync",
+            "local_only",
+            "mixed_sensitive"
+          ]
+        }
+      }
+    },
+    "qc_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy_id",
+        "decision",
+        "evidence"
+      ],
+      "properties": {
+        "policy_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "decision": {
+          "enum": [
+            "applied",
+            "not_applicable"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^metadata/qc/.+"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "producer_repository": {
+            "const": "datasets"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "product_type": {
+            "enum": [
+              "bids",
+              "clinical"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "producer_repository": {
+            "const": "preprocessing"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "product_type": {
+            "const": "derivative"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "product_type": {
+            "const": "clinical"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "modality": {
+            "const": "clinical"
+          },
+          "upstream_products": {
+            "maxItems": 0
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "modality": {
+            "not": {
+              "const": "clinical"
+            }
+          },
+          "subject_count": {
+            "minimum": 1
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "data_class": {
+            "const": "public_sync"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "push_allowed": {
+            "const": true
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "push_allowed": {
+            "const": false
+          }
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+"""Synthetic unit tests for {{DATASET_ID}} descriptor and adapter."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from flowline.datasets.config import load_dataset_config
+
+REPO_ROOT = Path(__file__).absolute().parents[1]
+
+
+def test_descriptor_is_valid() -> None:
+    cfg = load_dataset_config(REPO_ROOT / "params/datasets/{{DATASET_ID}}.yaml")
+    assert cfg.dataset_id == "{{DATASET_ID}}"

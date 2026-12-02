@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-hygiene:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: prefix-dev/setup-pixi@14c8aabd75893f83f4ab30c03e7cf853c8208961 # v0.8.10
+        with:
+          environments: default test-dicom2bids
+      - name: Public hygiene and tabular guard
+        run: |
+          pixi run --locked -e test-dicom2bids python -m scripts.git.check_public_hygiene --root . --mode public
+          pixi run --locked -e test-dicom2bids python -m scripts.git.check_tabular_files
+      - name: Lint and tests
+        run: pixi run --locked test

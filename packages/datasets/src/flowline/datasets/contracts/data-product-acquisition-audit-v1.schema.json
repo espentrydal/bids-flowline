@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bids-flowline.org/contracts/data-product-acquisition-audit-v1.schema.json",
+  "title": "BIDS Flowline data-product acquisition audit v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "audit_type",
+    "source_dataset",
+    "outcome",
+    "valid",
+    "considered_count",
+    "passed_count",
+    "failed_count",
+    "site_counts",
+    "failure_counts",
+    "global_errors"
+  ],
+  "properties": {
+    "schema_version": {"const": 1},
+    "audit_type": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*-v1$"
+    },
+    "source_dataset": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*$"
+    },
+    "outcome": {"enum": ["valid", "invalid"]},
+    "valid": {"type": "boolean"},
+    "considered_count": {"type": "integer", "minimum": 0},
+    "passed_count": {"type": "integer", "minimum": 0},
+    "failed_count": {"type": "integer", "minimum": 0},
+    "site_counts": {
+      "type": "object",
+      "additionalProperties": {"type": "integer", "minimum": 0}
+    },
+    "failure_counts": {
+      "type": "object",
+      "additionalProperties": {"type": "integer", "minimum": 1}
+    },
+    "global_errors": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"valid": {"const": true}}},
+      "then": {
+        "properties": {
+          "outcome": {"const": "valid"},
+          "failed_count": {"const": 0},
+          "global_errors": {"maxItems": 0}
+        }
+      },
+      "else": {"properties": {"outcome": {"const": "invalid"}}}
+    }
+  ]
+}

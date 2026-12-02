@@ -1,0 +1,47 @@
+# Standard 3-stage streaming DICOM -> archived BIDS pipeline for {{DATASET_ID}}.
+stages:
+  stream-{{DATASET_ID}}:
+    wdir: ../..
+    cmd: >-
+      nice -n 19 pixi run --locked -e dicom2bids python -m flowline.datasets.stage stream
+      --config params/datasets/{{DATASET_ID}}.yaml
+    deps:
+      - params/pixi-lock/dicom2bids-linux-64.json
+      - params/datasets/{{DATASET_ID}}.yaml
+      - {{RAW_ROOT}}
+{{EXTRA_ADAPTER_DEP_YAML}}    outs:
+      - bids-compressed/{{DATASET_ID}}:
+          cache: true
+          persist: true
+{{DVC_PUSH_BLOCK}}
+
+  validate-archived-{{DATASET_ID}}:
+    wdir: ../..
+    cmd: >-
+      nice -n 19 pixi run --locked -e dicom2bids python -m flowline.datasets.stage validate-archived
+      --config params/datasets/{{DATASET_ID}}.yaml
+    deps:
+      - params/pixi-lock/dicom2bids-linux-64.json
+      - params/datasets/{{DATASET_ID}}.yaml
+      - bids-compressed/{{DATASET_ID}}
+    outs:
+      - workdir/dicom2bids/{{DATASET_ID}}/archive-validator-report.json:
+          cache: false
+          persist: false
+
+  inventory-{{DATASET_ID}}:
+    wdir: ../..
+    cmd: >-
+      nice -n 19 pixi run --locked -e dicom2bids python -m flowline.datasets.stage inventory
+      --config params/datasets/{{DATASET_ID}}.yaml
+    deps:
+      - params/pixi-lock/dicom2bids-linux-64.json
+      - params/datasets/{{DATASET_ID}}.yaml
+      - bids-compressed/{{DATASET_ID}}
+{{CLINICAL_DEP_YAML}}    outs:
+      - output/dicom2bids/{{DATASET_ID}}/{{DATASET_ID}}-scans.tsv:
+          cache: true
+{{DVC_PUSH_BLOCK}}
+      - output/dicom2bids/{{DATASET_ID}}/{{DATASET_ID}}-qc-summary.json:
+          cache: true
+{{DVC_PUSH_BLOCK}}

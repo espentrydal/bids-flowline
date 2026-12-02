@@ -1,0 +1,71 @@
+# Standard 3-stage immutable imaging release pipeline for {{RELEASE_ID}}.
+# Uses generated non-Git release inputs (zero participant lists committed to Git).
+# Set frozen: true on prepare-{{RELEASE_ID}} and publish-{{RELEASE_ID}} after acceptance.
+stages:
+  prepare-{{RELEASE_ID}}:
+    wdir: ../..
+    cmd: >-
+      nice -n 19 pixi run --locked -e default python -m flowline.datasets.stage prepare-release
+      --config params/datasets/{{DATASET_ID}}.yaml
+      --release-id {{RELEASE_ID}}
+      --data-class {{DATA_CLASS}}
+      --method-git-rev {{METHOD_GIT_REV}}
+      --pipeline-lock pipelines/dicom2bids-{{DATASET_ID}}/dvc.lock
+      --output-dir output/release-inputs/{{RELEASE_ID}}
+    deps:
+      - params/pixi-lock/default-linux-64.json
+      - params/datasets/{{DATASET_ID}}.yaml
+      - pipelines/dicom2bids-{{DATASET_ID}}/dvc.lock
+      - bids-compressed/{{DATASET_ID}}
+      - workdir/dicom2bids/{{DATASET_ID}}/archive-validator-report.json
+      - output/dicom2bids/{{DATASET_ID}}/{{DATASET_ID}}-scans.tsv
+    outs:
+      - output/release-inputs/{{RELEASE_ID}}:
+          cache: true
+          persist: false
+          push: false
+
+  preflight-{{RELEASE_ID}}:
+    wdir: ../..
+    always_changed: true
+    cmd: >-
+      pixi run --locked -e default python -m flowline.datasets.release_materialization preflight
+      --template output/release-inputs/{{RELEASE_ID}}/release-template.json
+      --source-root .
+      --file-list output/release-inputs/{{RELEASE_ID}}/files.tsv
+      --output-dir output/releases/{{RELEASE_ID}}
+      --policy params/release-materialization.yaml
+      --marker workdir/release-preflight/{{RELEASE_ID}}.ok
+    deps:
+      - params/pixi-lock/default-linux-64.json
+      - params/release-materialization.yaml
+      - output/release-inputs/{{RELEASE_ID}}
+    outs:
+      - workdir/release-preflight/{{RELEASE_ID}}.ok:
+          cache: false
+          persist: false
+
+  publish-{{RELEASE_ID}}:
+    wdir: ../..
+    cmd: >-
+      nice -n 19 pixi run --locked -e default python -m flowline.datasets.stage publish-release
+      --config params/datasets/{{DATASET_ID}}.yaml
+      --inputs-dir output/release-inputs/{{RELEASE_ID}}
+      --output-dir output/releases/{{RELEASE_ID}}
+      --policy params/release-materialization.yaml
+      --archived-report workdir/dicom2bids/{{DATASET_ID}}/archive-validator-report.json
+      --qc-file output/dicom2bids/{{DATASET_ID}}/{{DATASET_ID}}-scans.tsv
+    deps:
+      - params/pixi-lock/default-linux-64.json
+      - params/datasets/{{DATASET_ID}}.yaml
+      - params/release-materialization.yaml
+      - output/release-inputs/{{RELEASE_ID}}
+      - workdir/release-preflight/{{RELEASE_ID}}.ok
+      - workdir/dicom2bids/{{DATASET_ID}}/archive-validator-report.json
+      - output/dicom2bids/{{DATASET_ID}}/{{DATASET_ID}}-scans.tsv
+      - bids-compressed/{{DATASET_ID}}
+    outs:
+      - output/releases/{{RELEASE_ID}}:
+          cache: true
+          persist: false
+{{DVC_PUSH_BLOCK}}

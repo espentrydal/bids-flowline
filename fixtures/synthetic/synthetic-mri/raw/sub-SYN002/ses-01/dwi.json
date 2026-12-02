@@ -1,0 +1,8 @@
+{
+  "EchoTime": 0.089,
+  "MagneticFieldStrength": 3.0,
+  "Manufacturer": "SyntheticVendor",
+  "PhaseEncodingDirection": "j-",
+  "RepetitionTime": 8.5,
+  "TotalReadoutTime": 0.05
+}

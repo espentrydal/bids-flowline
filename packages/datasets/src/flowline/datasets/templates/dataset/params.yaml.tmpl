@@ -1,0 +1,16 @@
+# Declarative descriptor for {{DATASET_ID}}.
+dataset_id: {{DATASET_ID}}
+adapter: {{ADAPTER}}
+raw_root: {{RAW_ROOT}}
+{{CLINICAL_DIR_YAML}}
+modalities: {{MODALITIES_YAML}}
+data_class: {{DATA_CLASS}}
+push: {{PUSH_YAML}}
+{{REMOTE_YAML}}
+source_profile: {{SOURCE_PROFILE}}
+bids_validation_mode: {{BIDS_VALIDATION_MODE}}
+streaming:
+  min_available_gb: 16
+  min_swap_free_gb: 4
+  max_failures: 0
+adapter_options: {}

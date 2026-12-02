@@ -1,0 +1,16 @@
+# Declarative descriptor for synthetic-mri.
+dataset_id: synthetic-mri
+adapter: synthetic-mri
+raw_root: fixtures/synthetic/synthetic-mri/raw
+clinical_dir: fixtures/synthetic/synthetic-mri/clinical
+modalities: [T1w, DWI]
+data_class: local_only
+push: false
+remote: null
+source_profile: synthetic-mri-to-bids-v1
+bids_validation_mode: strict
+streaming:
+  min_available_gb: 16
+  min_swap_free_gb: 4
+  max_failures: 0
+adapter_options: {}

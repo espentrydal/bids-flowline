@@ -1,0 +1,45 @@
+# Companion 2-stage clinical release pipeline for {{CLINICAL_RELEASE_ID}} (schema v2).
+# Keeps participant tables out of Git via generated output/release-inputs/ manifests.
+stages:
+  build-{{CLINICAL_RELEASE_ID}}:
+    wdir: ../..
+    cmd: >-
+      umask 077 &&
+      nice -n 19 pixi run --locked -e default python -m scripts.clinical.build_{{DATASET_ID_SNAKE}}_clinical
+      --config params/datasets/{{DATASET_ID}}.yaml
+      --release-id {{CLINICAL_RELEASE_ID}}
+      --data-class {{DATA_CLASS}}
+      --method-git-rev {{METHOD_GIT_REV}}
+      --output-dir output/release-inputs/{{CLINICAL_RELEASE_ID}}
+    deps:
+      - params/pixi-lock/default-linux-64.json
+      - params/datasets/{{DATASET_ID}}.yaml
+      - {{CLINICAL_SOURCE_DIR}}
+      - scripts/clinical/build_{{DATASET_ID_SNAKE}}_clinical.py
+    outs:
+      - output/release-inputs/{{CLINICAL_RELEASE_ID}}:
+          cache: true
+          persist: false
+          push: false
+
+  publish-{{CLINICAL_RELEASE_ID}}:
+    wdir: ../..
+    cmd: >-
+      umask 077 &&
+      nice -n 19 pixi run --locked -e default python -m flowline.datasets.data_products.build_release
+      --template output/release-inputs/{{CLINICAL_RELEASE_ID}}/release-template.json
+      --source-root .
+      --file-list output/release-inputs/{{CLINICAL_RELEASE_ID}}/files.tsv
+      --asset-index output/release-inputs/{{CLINICAL_RELEASE_ID}}/assets.tsv
+      --output-dir output/releases/{{CLINICAL_RELEASE_ID}}
+      --materialization copy &&
+      pixi run --locked -e default python -m flowline.datasets.data_products.validate_release
+      output/releases/{{CLINICAL_RELEASE_ID}}
+    deps:
+      - params/pixi-lock/default-linux-64.json
+      - output/release-inputs/{{CLINICAL_RELEASE_ID}}
+    outs:
+      - output/releases/{{CLINICAL_RELEASE_ID}}:
+          cache: true
+          persist: false
+{{DVC_PUSH_BLOCK}}

@@ -1,0 +1,17 @@
+.pixi/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.dvc/config.local
+.dvc/tmp/
+.env
+.env.*
+/raw/
+/raw-compressed/
+/bids-compressed/
+/clinical/
+/output/
+/workdir/
+/params/active_host.yaml

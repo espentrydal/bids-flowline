@@ -1,0 +1,31 @@
+"""Per-dataset conversion heuristic stub for {{DATASET_ID}}."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from dicom2bids.heuristics.base import RunOptions
+from dicom2bids.run_log import conversion_logger, log_start
+
+logger = conversion_logger("{{DATASET_ID}}")
+
+
+@dataclass(frozen=True)
+class DatasetHeuristic:
+    name: str = "{{DATASET_ID}}"
+    default_modalities: tuple[str, ...] = ({{MODALITIES_TUPLE}})
+
+    def list_subjects(self, opts: RunOptions) -> list[str]:
+        if not opts.raw_root.is_dir():
+            return []
+        return sorted(p.name for p in opts.raw_root.iterdir() if p.is_dir() and p.name.startswith("sub-"))
+
+    def run(self, opts: RunOptions) -> int:
+        log_start(logger, opts)
+        if not opts.raw_root.is_dir():
+            logger.error("raw_root does not exist: %s", opts.raw_root)
+            return 2
+        raise NotImplementedError("Implement conversion logic for {{DATASET_ID}}")
+
+
+HEURISTIC = DatasetHeuristic()

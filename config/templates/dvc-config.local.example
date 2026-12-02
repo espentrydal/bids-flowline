@@ -1,0 +1,35 @@
+# Host-local DVC configuration template.
+# Copy to `.dvc/config.local` (gitignored) and fill in host-specific remotes,
+# cache path, and credentials. Never commit `.dvc/config.local`.
+#
+# On restricted HPC hosts (such as HPC login nodes), omit pushable remotes for local-only
+# cohorts and configure only the host-local shared cache directory.
+
+[core]
+    remote = minio-storage
+
+[cache]
+    type = "reflink,hardlink,symlink,copy"
+    dir = /path/to/shared/.dvc-shared-cache
+
+['remote "minio-storage"']
+    url = s3://your-storage-bucket/
+    endpointurl = https://your-s3-endpoint.example
+    verify = true
+    # access_key_id = ...
+    # secret_access_key = ...
+
+['remote "minio-adni"']
+    url = s3://your-adni-bucket/
+    endpointurl = https://your-s3-endpoint.example
+    verify = true
+
+['remote "minio-hc"']
+    url = s3://your-hc-bucket/
+    endpointurl = https://your-s3-endpoint.example
+    verify = true
+
+['remote "minio-oasis"']
+    url = s3://your-oasis-bucket/
+    endpointurl = https://your-s3-endpoint.example
+    verify = true
