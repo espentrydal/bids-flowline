@@ -40,6 +40,7 @@ QC_COLUMNS = (
 # allowed to cross into release evidence, where consumers rely on three stages.
 _EXCLUSION_STAGE = {
     "included": "",
+    "admin_approval_missing": "membership",
     "clinical_acquisition_override": "selection",
     "identity_rejected": "membership",
     "not_in_clinical_index": "membership",
@@ -73,6 +74,7 @@ _EXCLUSION_STAGE = {
 # Plain-language reason for an excluded row whose inventory gave none, so no
 # release row says only "excluded". Every stage in _EXCLUSION_STAGE has one.
 _DEFAULT_REASON = {
+    "admin_approval_missing": "participant has no admin approval in official clinical tables",
     "clinical_acquisition_override": "clinical record designates a different acquisition",
     "identity_rejected": "image and clinical identity could not be corroborated",
     "not_in_clinical_index": "image has no entry in the clinical index",

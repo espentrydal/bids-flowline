@@ -920,13 +920,20 @@ def build_archived_bids_inputs(
                     f"{row['release_asset_path']!r}"
                 )
 
-    if streaming:
+    if qc_rows_by_destination:
         included_assets = {
-            row["release_asset_path"] for rows in qc_rows_by_destination.values()
-            for row in rows if row["status"] == "included"
+            row["release_asset_path"].strip()
+            for rows in qc_rows_by_destination.values()
+            for row in rows
+            if row["status"].strip() == "included"
         }
         if included_assets != release_asset_paths:
-            raise ContractError("streaming QC must cover every released subject archive")
+            raise ContractError(
+                "QC table must cover every released subject archive "
+                "(unapproved or excluded archive present)"
+            )
+
+    if streaming:
         dvc_chain = _validated_streaming_chain(
             repository_root=repository_root, pipeline_lock=pipeline_lock,
             stream_stage=compress_stage, archive_validate_stage=archive_validate_stage,

@@ -75,17 +75,24 @@ def _dvc_directory_md5(directory: Path) -> str:
     return hashlib.md5(json.dumps(entries, sort_keys=True).encode()).hexdigest() + ".dir"
 
 
-def _write_qc_table(root: Path, name: str = "example-scans.tsv") -> str:
+def _write_qc_table(
+    root: Path,
+    name: str = "example-scans.tsv",
+    subjects: tuple[str, ...] = ("sub-001", "sub-002"),
+) -> str:
     path = root / "workdir/qc" / name
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(
+    header = (
         "record_id\tsource_dataset\tsite\tsubject_id\tsession_id\tmodality\t"
         "sequence\tmembership\tstatus\texclusion_stage\treason\t"
         "release_asset_path\tqc_grade\tqc_grade_source\n"
-        "example/sub-001//t1\texample\t\tsub-001\t\tt1\tt1\tboth\t"
-        "included\t\t\tdata/bids/sub-001.tar.zst\t\t\n",
-        encoding="utf-8",
     )
+    rows = "".join(
+        f"example/{sub}//t1\texample\t\t{sub}\t\tt1\tt1\tboth\t"
+        f"included\t\t\tdata/bids/{sub}.tar.zst\t\t\n"
+        for sub in subjects
+    )
+    path.write_text(header + rows, encoding="utf-8")
     return path.relative_to(root).as_posix()
 
 
@@ -876,15 +883,7 @@ def test_external_qc_file_is_validated_inventoried_and_added_to_policy(tmp_path:
 def test_external_qc_included_asset_must_survive_subject_limit(tmp_path: Path) -> None:
     root = _fixture_repository(tmp_path)
     report = _valid_bids_report(root)
-    qc_source = _write_qc_table(root).replace("workdir/qc/example-scans.tsv", "workdir/qc/subject-two.tsv")
-    qc_path = root / qc_source
-    qc_path.parent.mkdir(parents=True, exist_ok=True)
-    qc_path.write_text(
-        (root / "workdir/qc/example-scans.tsv").read_text(encoding="utf-8").replace(
-            "sub-001", "sub-002"
-        ),
-        encoding="utf-8",
-    )
+    qc_source = _write_qc_table(root, name="subject-two.tsv", subjects=("sub-002",))
     with pytest.raises(ContractError, match="outside this release"):
         build_archived_bids_inputs(
             repository_root=root,
@@ -900,6 +899,28 @@ def test_external_qc_included_asset_must_survive_subject_limit(tmp_path: Path) -
             **_chain_args(root, report),
             output_dir=root / "products/example-subset-r1",
             subject_limit=1,
+            qc_files=[qc_source],
+        )
+
+
+def test_external_qc_rejects_unapproved_archive_in_bids_dir(tmp_path: Path) -> None:
+    root = _fixture_repository(tmp_path)
+    report = _valid_bids_report(root)
+    qc_source = _write_qc_table(root, subjects=("sub-001",))
+    with pytest.raises(ContractError, match="unapproved or excluded archive present"):
+        build_archived_bids_inputs(
+            repository_root=root,
+            bids_dir="bids-compressed/example",
+            release_id="example-r1",
+            dataset_id="example",
+            modality="t1",
+            method_git_rev="a" * 40,
+            data_class="local_only",
+            source_profiles=["fixture-v1"],
+            clinical_files=[],
+            bids_validator_report=report,
+            **_chain_args(root, report),
+            output_dir=root / "products/example-r1",
             qc_files=[qc_source],
         )
 

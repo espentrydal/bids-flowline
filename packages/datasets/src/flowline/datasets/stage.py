@@ -154,7 +154,7 @@ def _build_stream_method(
     deterministic_archive_file: Path,
 ) -> dict[str, Any]:
     import dicom2bids
-    from adni_dicom2bids.utils import unit_fingerprint as uf
+    from dicom2bids_utils import unit_fingerprint as uf
 
     dicom2bids_pkg = Path(dicom2bids.__file__).absolute().parent
     src_root = dicom2bids_pkg.parent
@@ -201,7 +201,7 @@ def _build_stream_method(
 
 def _sidecar_matches_archive(sidecar: Path, archive: Path) -> bool:
     """Confirm the sidecar's recorded archive_sha256 matches the archive on disk."""
-    from adni_dicom2bids.utils import unit_fingerprint as uf
+    from dicom2bids_utils import unit_fingerprint as uf
 
     try:
         recorded = json.loads(sidecar.read_text(encoding="utf-8"))
@@ -234,7 +234,7 @@ def run_stream(
     (or an approved equivalence), stamps only succeeded units, prunes deselected
     units, and fails non-zero whenever any subject fails.
     """
-    from adni_dicom2bids.utils import unit_fingerprint as uf
+    from dicom2bids_utils import unit_fingerprint as uf
     from dicom2bids import heuristics
     from dicom2bids.heuristics.base import RunOptions
     from flowline.datasets.data_products import deterministic_archive
@@ -439,7 +439,7 @@ def run_adopt(
     if not clean_reason:
         raise ValueError("adopt requires a non-empty --reason")
 
-    from adni_dicom2bids.utils import unit_fingerprint as uf
+    from dicom2bids_utils import unit_fingerprint as uf
     from dicom2bids import heuristics
     from flowline.datasets.data_products import deterministic_archive
 
