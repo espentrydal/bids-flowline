@@ -564,6 +564,33 @@ def evaluate_dataset(
     return summary
 
 
+def compact_summary(summary: dict[str, Any]) -> dict[str, Any]:
+    """Return a concise terminal-friendly view omitting high-cardinality per-site maps."""
+    out: dict[str, Any] = {
+        "schema_version": summary.get("schema_version"),
+        "dataset_id": summary.get("dataset_id"),
+        "primary_stage": summary.get("primary_stage"),
+        "counts": summary.get("counts"),
+        "by_modality_status": summary.get("by_modality_status"),
+        "by_scanner_source": summary.get("by_scanner_source"),
+        "small_cells_count": len(summary.get("small_cells_flagged") or []),
+    }
+    if "pre_vs_post" in summary:
+        out["pre_vs_post"] = summary["pre_vs_post"]
+    if "clinical" in summary:
+        clin = summary["clinical"]
+        out["clinical"] = {
+            "subject_membership": clin.get("subject_membership"),
+            "usable_clinical_match": clin.get("usable_clinical_match"),
+            "by_modality_diagnosis": clin.get("by_modality_diagnosis"),
+            "subjects_by_modality_diagnosis": clin.get("subjects_by_modality_diagnosis"),
+            "by_modality_sex": clin.get("by_modality_sex"),
+            "age_summary_by_diagnosis": clin.get("age_summary_by_diagnosis"),
+            "site_cells_count": len(clin.get("by_site_modality_diagnosis") or {}),
+        }
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--pre", type=Path, default=None, help="Pre-conversion candidates.tsv")
@@ -579,6 +606,11 @@ def main(argv: list[str] | None = None) -> int:
         help="Optional local-only joined acquisition + clinical TSV (workdir only; never push)",
     )
     parser.add_argument("--min-cell-size", type=int, default=5, help="Flag aggregate cells below this size")
+    parser.add_argument(
+        "--compact",
+        action="store_true",
+        help="Print concise terminal summary (full JSON is still written to --output-summary)",
+    )
     args = parser.parse_args(argv)
 
     summary = evaluate_dataset(
@@ -592,7 +624,8 @@ def main(argv: list[str] | None = None) -> int:
     )
     args.output_summary.parent.mkdir(parents=True, exist_ok=True)
     args.output_summary.write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    print(json.dumps(summary, indent=2, sort_keys=True), file=sys.stderr)
+    printed = compact_summary(summary) if args.compact else summary
+    print(json.dumps(printed, indent=2, sort_keys=True), file=sys.stderr)
     return 0
 
 

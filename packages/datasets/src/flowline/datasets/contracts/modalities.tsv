@@ -1,0 +1,10 @@
+modality	bids_subdir	suffix_pattern	description
+t1	anat	^T1w$	Structural T1-weighted MRI
+dwi	dwi	^dwi$	Diffusion-weighted MRI
+pet	pet	^pet$	Positron emission tomography
+asl	perf	^(?:asl|m0scan)$	Arterial spin labeling perfusion MRI
+fmri	func	^bold$	Blood-oxygen-level-dependent functional MRI
+flair	anat	^FLAIR$	Fluid-attenuated inversion recovery structural MRI
+fmap	fmap	^(?:epi|magnitude[12]?|phasediff|phase[12]|fieldmap)$	B0 inhomogeneity fieldmap
+multimodal		^.*$	Multi-modality release combining two or more registered imaging modalities
+clinical		^.*$	Standalone clinical or demographic tabular data product

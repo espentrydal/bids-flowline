@@ -16,7 +16,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import tempfile
+import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -68,10 +70,67 @@ def _clinical_dir(raw_root: Path) -> Path:
     return raw_root.parent.parent / "clinical" / "adni"
 
 
+_ADNI_PTID_RE = re.compile(r"^[0-9A-Za-z]+_S_[0-9A-Za-z]+$")
+
+
+def _ptid_to_bids_subject(ptid: str) -> str:
+    token = ptid.strip()
+    if token.startswith("sub-"):
+        return token
+    cleaned = token.replace("_", "").replace("-", "")
+    if cleaned.upper().startswith("ADNI"):
+        return f"sub-{cleaned}"
+    return f"sub-ADNI{cleaned}"
+
+
 @dataclass(frozen=True)
 class AdniHeuristic:
     name: str = "adni"
     default_modalities: tuple[str, ...] = ("T1w", "DWI", "FDG-PET")
+
+    def list_subjects(self, opts: RunOptions) -> list[str]:
+        """Discover canonical BIDS subject IDs from ADNI raw ZIPs or directories without writing."""
+        if not opts.raw_root.exists():
+            raise FileNotFoundError(f"raw root not found: {opts.raw_root}")
+
+        allowlist: set[str] | None = None
+        if opts.subjects_tsv is not None:
+            allowlist = set()
+            for line in Path(opts.subjects_tsv).read_text(encoding="utf-8").splitlines():
+                token = line.split("\t", 1)[0].strip()
+                if not token or token.lower() in _SUBJECT_TSV_HEADERS:
+                    continue
+                allowlist.add(_ptid_to_bids_subject(token))
+
+        found: set[str] = set()
+        # 1. Extracted directories: <raw_root>/ADNI/<PTID>/... or <raw_root>/<PTID>/...
+        for root_candidate in (opts.raw_root / "ADNI", opts.raw_root):
+            if not root_candidate.is_dir():
+                continue
+            for child in sorted(root_candidate.iterdir()):
+                if child.is_dir() and _ADNI_PTID_RE.fullmatch(child.name):
+                    found.add(_ptid_to_bids_subject(child.name))
+
+        # 2. Compressed ZIP deliveries: ADNI/<PTID>/... inside *.zip central directories.
+        for zip_path in sorted(opts.raw_root.rglob("*.zip")):
+            if not zip_path.is_file():
+                continue
+            with zipfile.ZipFile(zip_path) as archive:
+                for member in archive.namelist():
+                    parts = [p for p in member.split("/") if p]
+                    for idx, part in enumerate(parts):
+                        if part == "ADNI" and idx + 1 < len(parts):
+                            candidate = parts[idx + 1]
+                            if _ADNI_PTID_RE.fullmatch(candidate):
+                                found.add(_ptid_to_bids_subject(candidate))
+                            break
+                        if _ADNI_PTID_RE.fullmatch(part):
+                            found.add(_ptid_to_bids_subject(part))
+                            break
+
+        if allowlist is not None:
+            found &= allowlist
+        return sorted(found)
 
     def run(self, opts: RunOptions) -> int:
         from adni_dicom2bids.converter import ADNIConverter

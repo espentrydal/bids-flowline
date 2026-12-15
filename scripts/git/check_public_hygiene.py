@@ -57,7 +57,7 @@ FORBIDDEN_PUBLIC_DATA_SUFFIXES = (
 )
 FORBIDDEN_PUBLIC_BASENAMES = {"_archive_map.json"}
 PUBLIC_ALLOWED_TABULAR_PATTERNS = (
-    re.compile(r"^packages/datasets/src/flowline/datasets/contracts/qc-(flags|grade-sources)\.tsv$"),
+    re.compile(r"^packages/datasets/src/flowline/datasets/contracts/(?:modalities|qc-(?:flags|grade-sources))\.tsv$"),
     re.compile(r"^fixtures/synthetic/.+\.(csv|tsv)$"),
 )
 PUBLIC_SYNTHETIC_FIXTURE_PATTERN = re.compile(r"^fixtures/synthetic/")

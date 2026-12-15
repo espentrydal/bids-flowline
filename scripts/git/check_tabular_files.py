@@ -19,6 +19,7 @@ SYNTHETIC_FIXTURE_PREFIX = "fixtures/synthetic/"
 SYNTHETIC_TABULAR_SUFFIXES = (".csv", ".tsv")
 PUBLIC_VOCABULARY_TABLES = frozenset(
     {
+        "packages/datasets/src/flowline/datasets/contracts/modalities.tsv",
         "packages/datasets/src/flowline/datasets/contracts/qc-flags.tsv",
         "packages/datasets/src/flowline/datasets/contracts/qc-grade-sources.tsv",
     }

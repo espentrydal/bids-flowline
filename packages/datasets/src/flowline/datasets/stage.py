@@ -28,7 +28,7 @@ METHOD_SUFFIX = ".method.json"
 SUBJECT_ID_RE = re.compile(r"^sub-[A-Za-z0-9]+$")
 ZERO_GIT_REV = "0" * 40
 BIDS_SCAN_RE = re.compile(
-    r"^data/bids/(sub-[A-Za-z0-9]+)/(?:(ses-[A-Za-z0-9]+)/)?(anat|dwi|pet|func)/(.+?)(?:\.nii\.gz|\.nii)$"
+    r"^data/bids/(sub-[A-Za-z0-9]+)/(?:(ses-[A-Za-z0-9]+)/)?(anat|dwi|pet|func|perf|fmap)/(.+?)(?:\.nii\.gz|\.nii)$"
 )
 _ARCHIVE_VALIDATOR_LOCK = threading.Lock()
 
@@ -619,6 +619,14 @@ def _scan_modality(bids_subdir: str, stem: str) -> tuple[str, str]:
         return "dwi", suffix
     if lower_sub == "pet" or lower_suffix == "pet":
         return "pet", suffix
+    if lower_sub == "perf" or lower_suffix in {"asl", "m0scan"}:
+        return "asl", suffix
+    if lower_sub == "func" or lower_suffix == "bold":
+        return "fmri", suffix
+    if lower_sub == "fmap":
+        return "fmap", suffix
+    if lower_sub == "anat" and lower_suffix == "flair":
+        return "flair", suffix
     if lower_sub == "anat" and lower_suffix.startswith("t1"):
         return "t1", suffix
     return lower_sub, suffix
