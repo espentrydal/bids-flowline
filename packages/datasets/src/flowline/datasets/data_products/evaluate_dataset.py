@@ -17,10 +17,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any
 
-from .candidate_rows import acquisition_id as candidate_acquisition_id
 from .clinical_core import validate_clinical_core
-
-_ZERO_SHA256 = "0" * 64
 
 DIFF_COLUMNS: tuple[str, ...] = (
     "acquisition_id",
@@ -118,37 +115,13 @@ def _infer_site(row: dict[str, str], subject_id: str) -> str:
     return ""
 
 
-def _pre_key(row: dict[str, str]) -> str:
+def _require_acquisition_id(row: dict[str, str], *, stage_label: str, row_num: int) -> str:
     acq_id = (row.get("acquisition_id") or "").strip()
-    if acq_id:
-        return acq_id
-    return "|".join(
-        (
-            (row.get("participant_id") or row.get("subject_id") or "").strip(),
-            (row.get("session_id") or "").strip(),
-            (row.get("acquisition_type") or row.get("modality") or "").strip().lower(),
-            (row.get("series_ref") or "").strip(),
+    if not acq_id:
+        raise ValueError(
+            f"{stage_label} row {row_num} lacks acquisition_id; regenerate the table before evaluation"
         )
-    )
-
-
-def _post_key(row: dict[str, str], dataset_id: str = "") -> str:
-    acq_id = (row.get("acquisition_id") or "").strip()
-    if acq_id:
-        return acq_id
-    subject_id = (row.get("subject_id") or "").strip()
-    session_id = (row.get("session_id") or "").strip()
-    seq = (row.get("sequence") or "").strip()
-    if dataset_id and subject_id and session_id and seq.startswith("I") and seq[1:].isdigit() and int(seq[1:]) >= 1:
-        return candidate_acquisition_id(
-            dataset_id,
-            f"{dataset_id}/source",
-            _ZERO_SHA256,
-            f"provider-image/{int(seq[1:])}",
-            participant_id=subject_id,
-            session_id=session_id,
-        )
-    return (row.get("record_id") or "").strip()
+    return acq_id
 
 
 def _load_clinical_index(
@@ -207,21 +180,17 @@ def evaluate_dataset(
     clin_by_session, clin_by_subject, clin_subjects = _load_clinical_index(clinical_path)
 
     pre_by_key: dict[str, dict[str, str]] = {}
-    for row in pre_rows:
-        key = _pre_key(row)
+    for row_num, row in enumerate(pre_rows, start=2):
+        key = _require_acquisition_id(row, stage_label="pre-conversion", row_num=row_num)
         if key in pre_by_key:
-            raise ValueError(f"duplicate pre-conversion key: {key}")
+            raise ValueError(f"duplicate pre-conversion acquisition_id at row {row_num}")
         pre_by_key[key] = row
 
-    effective_dataset_id = dataset_id or ""
-    if not effective_dataset_id and post_rows:
-        effective_dataset_id = (post_rows[0].get("source_dataset") or "").strip()
-
     post_by_key: dict[str, dict[str, str]] = {}
-    for row in post_rows:
-        key = _post_key(row, effective_dataset_id)
+    for row_num, row in enumerate(post_rows, start=2):
+        key = _require_acquisition_id(row, stage_label="post-conversion", row_num=row_num)
         if key in post_by_key:
-            raise ValueError(f"duplicate post-conversion key: {key}")
+            raise ValueError(f"duplicate post-conversion acquisition_id at row {row_num}")
         post_by_key[key] = row
 
     diff_rows: list[dict[str, str]] = []
@@ -359,7 +328,7 @@ def evaluate_dataset(
     inferred_dataset = dataset_id or ""
     for row in active_rows:
         if using_post:
-            key = _post_key(row, effective_dataset_id)
+            key = (row.get("acquisition_id") or "").strip()
             subject_id = (row.get("subject_id") or "").strip()
             session_id = (row.get("session_id") or "").strip()
             site = _infer_site(row, subject_id)
@@ -377,7 +346,7 @@ def evaluate_dataset(
             if not inferred_dataset:
                 inferred_dataset = (row.get("source_dataset") or "").strip()
         else:
-            key = _pre_key(row)
+            key = (row.get("acquisition_id") or "").strip()
             subject_id = (row.get("participant_id") or row.get("subject_id") or "").strip()
             session_id = (row.get("session_id") or "").strip()
             site = _infer_site(row, subject_id)

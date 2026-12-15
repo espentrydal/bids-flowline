@@ -51,11 +51,11 @@ def _validate_iso_date(value: str, field_name: str, context: str) -> None:
     if not value:
         return
     if not ISO_DATE_RE.fullmatch(value):
-        raise ClinicalCoreError(f"{context}:{field_name} must be YYYY-MM-DD: {value!r}")
+        raise ClinicalCoreError(f"{context}:{field_name} must be YYYY-MM-DD")
     try:
         dt.date.fromisoformat(value)
     except ValueError as exc:
-        raise ClinicalCoreError(f"{context}:{field_name} is not a valid calendar date: {value!r}") from exc
+        raise ClinicalCoreError(f"{context}:{field_name} is not a valid calendar date") from exc
 
 
 def validate_clinical_core(path: Path) -> dict[str, Any]:
@@ -106,21 +106,21 @@ def validate_clinical_core(path: Path) -> dict[str, Any]:
 
         sex = row["sex"].strip()
         if sex not in VALID_SEX:
-            raise ClinicalCoreError(f"{context}:sex must be one of {sorted(VALID_SEX)}: {sex!r}")
+            raise ClinicalCoreError(f"{context}:sex must be one of {sorted(VALID_SEX)}")
 
         age_text = row["age"].strip()
         if age_text:
             try:
                 age_val = float(age_text)
             except ValueError as exc:
-                raise ClinicalCoreError(f"{context}:age must be numeric: {age_text!r}") from exc
+                raise ClinicalCoreError(f"{context}:age must be numeric") from exc
             if not math.isfinite(age_val) or not (0.0 < age_val < 130.0):
-                raise ClinicalCoreError(f"{context}:age out of plausible bounds (0..130): {age_text!r}")
+                raise ClinicalCoreError(f"{context}:age out of plausible bounds (0..130)")
 
         dx = row["diagnosis_coarse"].strip()
         if dx not in VALID_DIAGNOSIS_COARSE:
             raise ClinicalCoreError(
-                f"{context}:diagnosis_coarse must be one of {sorted(VALID_DIAGNOSIS_COARSE)}: {dx!r}"
+                f"{context}:diagnosis_coarse must be one of {sorted(VALID_DIAGNOSIS_COARSE)}"
             )
 
         _validate_iso_date(row["visit_date"].strip(), "visit_date", context)
@@ -129,7 +129,7 @@ def validate_clinical_core(path: Path) -> dict[str, Any]:
         approval = row["approval_status"].strip()
         if approval not in VALID_APPROVAL_STATUS:
             raise ClinicalCoreError(
-                f"{context}:approval_status must be one of {sorted(VALID_APPROVAL_STATUS)}: {approval!r}"
+                f"{context}:approval_status must be one of {sorted(VALID_APPROVAL_STATUS)}"
             )
 
     return {

@@ -177,3 +177,25 @@ def test_conformance_helpers_cover_synthetic_mri_and_evaluation(tmp_path: Path) 
         "selected_to_included": 1,
     }
     assert summary["clinical"]["by_modality_diagnosis"] == {"t1|cn": 1}
+
+    from flowline.datasets.data_products.evaluate_summary import (
+        assert_aggregate_text_clean,
+        evaluate_aggregate_only,
+    )
+
+    compact = evaluate_aggregate_only(
+        dataset_id="synthetic-mri",
+        pre_path=pre_tsv,
+        post_path=post_tsv,
+        clinical_path=clin_tsv,
+    )
+    assert compact["pre_vs_post"]["transitions"] == {
+        "selected_to_excluded": 1,
+        "selected_to_included": 1,
+    }
+    try:
+        assert_aggregate_text_clean('{"leak": "sub-SYN001"}')
+    except RuntimeError as exc:
+        assert "participant-ID safety guard" in str(exc)
+    else:
+        raise AssertionError("expected participant-ID guard failure")
