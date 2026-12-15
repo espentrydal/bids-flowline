@@ -7,7 +7,7 @@ Built on Python (`>=3.11`), [Pixi](https://pixi.sh/), and [DVC](https://dvc.org/
 ## Repository Layout
 
 - [packages/datasets/](packages/README.md) (`flowline.datasets`): Self-contained PEP 420 namespace package bundling declarative dataset descriptors, resumable per-subject streaming stage runners (`flowline-stage`), release/QC v3 validators, bundled schemas/contracts, and the static pipeline scaffolder (`new-dataset`).
-- [packages/dicom2bids/](packages/README.md) (`dicom2bids`): Unified DICOM-to-BIDS converter CLI with `importlib.metadata` entry-point plugin discovery (`dicom2bids.heuristics`) and open-dataset adapters (`adni`, `acid`, `hc`, `synthetic-mri`).
+- [packages/dicom2bids/](packages/README.md) (`dicom2bids`): Unified DICOM-to-BIDS converter CLI with `importlib.metadata` entry-point plugin discovery (`dicom2bids.heuristics`) and open-dataset adapters (`adni`, `hc`, `synthetic-mri`).
 - [templates/adapter-plugin/](templates/adapter-plugin/README.md): Standalone Python package template for private or custom out-of-tree adapters.
 - `fixtures/synthetic/synthetic-mri/`: Tiny synthetic MRI fixture (`sub-SYN001`, `sub-SYN002`) powering end-to-end CI with zero real participant data.
 

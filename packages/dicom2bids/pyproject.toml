@@ -36,11 +36,9 @@ dev = [
 # converter CLIs were removed once callers moved to the unified CLI
 # (every dataset, ADNI included, now converts through it).
 dicom2bids = "dicom2bids.cli:main"
-acid-postprocess = "acid_dicom2bids.postprocess:main"
 
 [project.entry-points."dicom2bids.heuristics"]
 adni = "dicom2bids.heuristics.adni:HEURISTIC"
-acid = "dicom2bids.heuristics.acid:HEURISTIC"
 hc = "dicom2bids.heuristics.hc:HEURISTIC"
 synthetic-mri = "dicom2bids.heuristics.synthetic_mri:HEURISTIC"
 
@@ -48,7 +46,6 @@ synthetic-mri = "dicom2bids.heuristics.synthetic_mri:HEURISTIC"
 packages = [
     "src/dicom2bids",
     "src/adni_dicom2bids",
-    "src/acid_dicom2bids",
     "src/dicom2bids_utils",
 ]
 

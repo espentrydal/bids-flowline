@@ -7,8 +7,8 @@ with a 99-direction bval. The behavioral test below reproduces that layout and
 asserts the output is gradient-consistent (:mod:`tests._bids_invariants`).
 
 Only the HC heuristic builds DWI by copying pre-made NIfTIs out of a multi-image
-archive, so it is the one that can exhibit this collision bug. Multi-site MRI, ADNI and
-ACID emit DWI via ``dcm2niix`` run on a single selected series — image and
+archive, so it is the one that can exhibit this collision bug. ADNI and
+other dcm2niix-based adapters emit DWI via ``dcm2niix`` run on a single selected series — image and
 gradient table come from one invocation, so they cannot be mis-paired — and
 PET-only adapters emit no DWI. ``DWI_FILECOPY_HEURISTICS`` encodes that contract so a
 future file-copy DWI converter added without its own consistency test trips this
@@ -191,12 +191,12 @@ def test_hc_t1w_is_canonical_mean_not_echo_or_fieldmap(tmp_path: Path) -> None:
 
 
 def test_only_known_filecopy_heuristics_emit_dwi() -> None:
-    """Guard the contract: ADNI/ACID are not file-copy DWI converters.
+    """Guard the contract: ADNI is not a file-copy DWI converter.
 
     If a new heuristic that materializes DWI by copying archive members is
     added, it must be added here together with its own grad-consistency test.
     """
     registered = set(KNOWN_DATASETS)
     assert registered >= DWI_FILECOPY_HEURISTICS
-    # ADNI/ACID emit DWI (if any) via dcm2niix on a single series, never by
-    # copying archive members — so they must stay out of the file-copy set.
+    # ADNI emits DWI (if any) via dcm2niix on a single series, never by
+    # copying archive members — so it must stay out of the file-copy set.

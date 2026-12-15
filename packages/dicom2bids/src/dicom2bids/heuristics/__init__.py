@@ -24,7 +24,6 @@ ENTRY_POINT_GROUP = "dicom2bids.heuristics"
 
 BUILTIN_DATASETS: tuple[str, ...] = (
     "adni",
-    "acid",
     "hc",
     "synthetic-mri",
 )

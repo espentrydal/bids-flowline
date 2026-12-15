@@ -61,7 +61,7 @@ def test_start_banner_reports_mode_and_optional_fields(caplog: pytest.LogCapture
 
 
 def test_start_banner_overwrite_mode(caplog: pytest.LogCaptureFixture) -> None:
-    log = conversion_logger("acid")
+    log = conversion_logger("hc")
     with caplog.at_level(logging.INFO):
         log_start(log, _opts(overwrite=True))
     assert caplog.records[-1].getMessage().endswith("mode=overwrite")

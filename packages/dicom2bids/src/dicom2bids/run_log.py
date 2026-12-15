@@ -1,7 +1,7 @@
 """Uniform conversion logging across dataset heuristics.
 
 Every heuristic does different work internally (HC unzips pre-made NIfTIs;
-ADNI/ACID and plugin adapters delegate to dcm2niix-based converters), so their mid-run logs
+ADNI and plugin adapters delegate to dcm2niix-based converters), so their mid-run logs
 differ. To keep the *operator-facing* logs consistent, each heuristic bookends
 its ``run()`` with the same two lines emitted here:
 
@@ -10,7 +10,7 @@ its ``run()`` with the same two lines emitted here:
 
 The ``[<dataset>]`` tag is added by :func:`conversion_logger`, so individual
 log calls inside a heuristic never need to hand-prefix the dataset name (which
-was previously inconsistent across adapters ("ADNI", "ACID", etc.).
+was previously inconsistent across adapters ("ADNI", "HC", etc.).
 """
 
 from __future__ import annotations

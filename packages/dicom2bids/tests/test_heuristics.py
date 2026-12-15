@@ -1,6 +1,6 @@
 """Unified-CLI heuristic dispatch + RunOptions mapping tests.
 
-These pin the behavior added when the per-dataset stubs (acid, adni, hc, synthetic-mri)
+These pin the behavior added when the per-dataset stubs (adni, hc, synthetic-mri)
 were ported into real heuristics: registry dispatch, ``--dry-run`` threading,
 modality normalization, the ``RunOptions`` → converter argument mapping, and
 process exit codes for input errors. Real DICOM conversion is covered by the
@@ -62,7 +62,6 @@ def _reset_fake():
 def test_known_datasets_complete() -> None:
     assert set(heuristics.KNOWN_DATASETS) == {
         "adni",
-        "acid",
         "hc",
         "synthetic-mri",
     }
@@ -82,27 +81,6 @@ def test_run_options_has_dry_run_default_false() -> None:
 
 def test_unified_cli_exposes_dry_run() -> None:
     assert any(p.name == "dry_run" for p in unified_run.params)
-
-
-# --- acid ----------------------------------------------------------------
-
-def test_acid_normalizes_modalities(tmp_path, monkeypatch) -> None:
-    monkeypatch.setattr("acid_dicom2bids.converter.ACIDConverter", _FakeConverter)
-    raw = tmp_path / "raw"
-    raw.mkdir()
-    rc = heuristics.get("acid").run(
-        _opts(raw, tmp_path / "bids", modalities=("T1w", "DWI"))
-    )
-    assert rc == 0
-    assert _FakeConverter.instances[-1].kwargs["modalities"] == ["T1w", "dwi"]
-
-
-def test_acid_unsupported_modality_returns_2(tmp_path, monkeypatch) -> None:
-    monkeypatch.setattr("acid_dicom2bids.converter.ACIDConverter", _FakeConverter)
-    raw = tmp_path / "raw"
-    raw.mkdir()
-    rc = heuristics.get("acid").run(_opts(raw, tmp_path / "bids", modalities=("PET",)))
-    assert rc == 2
 
 
 # --- adni ----------------------------------------------------------------
